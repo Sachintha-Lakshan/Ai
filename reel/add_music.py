@@ -2,10 +2,21 @@
 
 All sound is generated here with numpy (no samples, no third-party audio),
 so there is no copyright claim on it. Hits are timed to the reel's animation.
-Usage: python3 add_music.py   (run after make_reel.py)
+Usage: python3 add_music.py            (reel 1: reel_10s.mp4 -> reel_10s_music.mp4)
+       python3 add_music.py reel2      (reel 2: reel2_10s.mp4 -> reel2_10s_music.mp4)
 """
-import subprocess, wave
+import subprocess, sys, wave
 import numpy as np
+
+# Sync points per reel (seconds): drum drop, big hits, slide-in whooshes, shimmers
+CUES = {
+    "reel1": dict(src="reel_10s.mp4", out="reel_10s_music.mp4", wav="music.wav", drop=1.5,
+                  impacts=(1.5, 4.7), whooshes=(0.85, 2.35, 3.15, 3.95), shimmers=(5.6, 8.2)),
+    "reel2": dict(src="reel2_10s.mp4", out="reel2_10s_music.mp4", wav="music2.wav", drop=1.0,
+                  impacts=(0.8, 4.8), whooshes=(0.15, 1.55, 1.85, 2.55, 3.25, 3.95, 5.45),
+                  shimmers=(6.5, 8.4)),
+}
+C = CUES[sys.argv[1] if len(sys.argv) > 1 else "reel1"]
 
 SR, DUR, BPM = 44100, 10.0, 120
 BEAT = 60 / BPM                          # 0.5 s
@@ -82,11 +93,11 @@ for bar, (ch, b) in enumerate(zip(CHORDS, BASS)):
     pad = sum(saw(hz(m), 2.0) for m in ch) / 3
     pad = lowpass(pad, 0.06) * np.minimum(np.arange(len(pad)) / (0.25 * SR), 1)
     add(pad, t0, 0.16 if bar == 0 else 0.12)
-    if t0 < 1.5: continue
+    if t0 + 2.0 <= C['drop']: continue
     # driving 8th-note bass + plucked arp from the drop onward
     for k in range(8):
         tb = t0 + k * BEAT / 2
-        if tb < 1.5: continue
+        if tb < C['drop']: continue
         bs = np.sin(2 * np.pi * hz(b) * np.arange(int(0.24 * SR)) / SR)
         add(np.tanh(2.5 * bs) * env(0.24, 0.003, 0.12), tb, 0.30)
         note = ch[k % 3] + 12
@@ -97,18 +108,18 @@ for bar, (ch, b) in enumerate(zip(CHORDS, BASS)):
 k_, s_, h_ = kick(), snare(), hat()
 for i in range(int(DUR / (BEAT / 2))):
     t = i * BEAT / 2
-    if t < 1.5 or t > 9.4: continue
+    if t < C['drop'] or t > 9.4: continue
     if i % 2 == 0: add(k_, t, 0.9)                       # four-on-the-floor
     if i % 4 == 2: add(s_, t, 0.45)                      # backbeat
     add(h_, t + (0 if i % 2 == 0 else 0), 0.18 if i % 2 else 0.09, pan=0.2)
 
 # --- sound design synced to the animation -----------------------------------
-add(riser(1.4), 0.1, 0.35)                               # build to the drop
-for t in (1.5, 4.7):                                     # headline pop, CTA pop
+add(riser(max(0.6, C['impacts'][0] - 0.1)), 0.1, 0.35)                               # build to the drop
+for t in C['impacts']:                                     # headline pop, CTA pop
     add(impact(), t, 0.75)
-for t in (0.85, 2.35, 3.15, 3.95):                       # slide-ins
-    add(whoosh(), t, 0.35, pan=-0.3 if t in (0.85, 3.95) else 0.3)
-for t in (5.6, 8.2):                                     # light sweeps: shimmer
+for j, t in enumerate(C['whooshes']):                       # slide-ins
+    add(whoosh(), t, 0.35, pan=-0.3 if j % 2 == 0 else 0.3)
+for t in C['shimmers']:                                     # light sweeps: shimmer
     tt = np.arange(int(0.8 * SR)) / SR
     shimmer = sum(np.sin(2 * np.pi * hz(m) * tt) for m in (81, 84, 88)) / 3
     add(shimmer * np.sin(np.pi * tt / 0.8) ** 2, t, 0.10)
@@ -121,12 +132,12 @@ mix *= np.clip(t / 0.05, 0, 1)[:, None] * np.clip((DUR - t) / 0.5, 0, 1)[:, None
 mix = np.tanh(1.2 * mix)
 mix /= np.abs(mix).max() / 0.89                         # ~ -1 dBFS peak
 
-with wave.open("music.wav", "wb") as w:
+with wave.open(C["wav"], "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((mix * 32767).astype("<i2").tobytes())
 
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "reel_10s.mp4", "-i", "music.wav",
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", C["src"], "-i", C["wav"],
                 "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                 "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "44100", "-shortest",
-                "-movflags", "+faststart", "reel_10s_music.mp4"], check=True)
+                "-movflags", "+faststart", C["out"]], check=True)
 print("done")
