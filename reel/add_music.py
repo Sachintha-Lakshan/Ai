@@ -142,5 +142,5 @@ with wave.open(C["wav"], "wb") as w:
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", C["src"], "-i", C["wav"],
                 "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                 "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "44100", "-shortest",
-                "-movflags", "+faststart", C["out"]], check=True)
+                "-aspect", "9:16", "-movflags", "+faststart", C["out"]], check=True)
 print("done")

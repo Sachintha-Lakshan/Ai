@@ -9,9 +9,9 @@ W, H, FPS, DUR = 1080, 1920, 30, 10.0
 N = int(FPS * DUR)
 src = Image.open("source3.webp").convert("RGB")
 SW, SH = src.size                                   # 941 x 1672
-S = 1080 / SW * 0.92                                # 92 %: keeps the button clear of the Reels caption area
+S = H / SH                                          # full-bleed 9:16 (poster is 941x1672 = 9:16)
 PW, PH = int(SW * S), int(SH * S)
-X0, Y0 = (W - PW) // 2, 40
+X0, Y0 = (W - PW) // 2, 0
 
 def crop(x1, y1, x2, y2):
     return src.crop((x1, y1, x2, y2)).resize((int((x2 - x1) * S), int((y2 - y1) * S)), Image.LANCZOS)
@@ -112,7 +112,7 @@ def frame(i):
 
 ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
     "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "18",
-    "-pix_fmt", "yuv420p", "-profile:v", "high", "-movflags", "+faststart", "reel3_10s.mp4"],
+    "-vf", "setsar=1", "-pix_fmt", "yuv420p", "-profile:v", "high", "-movflags", "+faststart", "reel3_10s.mp4"],
     stdin=subprocess.PIPE)
 for i in range(N):
     f = frame(i); ff.stdin.write(f.tobytes())
