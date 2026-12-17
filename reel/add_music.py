@@ -3,7 +3,7 @@
 All sound is generated here with numpy (no samples, no third-party audio),
 so there is no copyright claim on it. Hits are timed to the reel's animation.
 Usage: python3 add_music.py            (reel 1: reel_10s.mp4 -> reel_10s_music.mp4)
-       python3 add_music.py reel2|reel3  (reel 2/3: reelN_10s.mp4 -> reelN_10s_music.mp4)
+       python3 add_music.py reel2|reel3|reel4  (reel 2-4: reelN_10s.mp4 -> reelN_10s_music.mp4)
 """
 import subprocess, sys, wave
 import numpy as np
@@ -17,6 +17,9 @@ CUES = {
                   shimmers=(6.5, 8.4)),
     "reel3": dict(src="reel3_10s.mp4", out="reel3_10s_music.mp4", wav="music3.wav", drop=2.0,
                   impacts=(1.9, 5.2), whooshes=(0.85, 1.25, 2.45, 3.05, 3.65, 4.25),
+                  shimmers=(6.4, 8.3)),
+    "reel4": dict(src="reel4_10s.mp4", out="reel4_10s_music.mp4", wav="music4.wav", drop=1.5,
+                  impacts=(1.2, 4.4), whooshes=(0.25, 1.85, 2.45, 3.55, 5.15),
                   shimmers=(6.4, 8.3)),
 }
 C = CUES[sys.argv[1] if len(sys.argv) > 1 else "reel1"]
