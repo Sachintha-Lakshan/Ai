@@ -1,0 +1,97 @@
+{
+  "style": "Photorealistic vertical 9:16 smartphone video, natural and slightly imperfect like a real social clip. In a single unbroken scene, continuous shot, no cuts, no zoom. First-person POV: the camera is at the performer's eye level and only the performer's own two hands and forearms enter from the bottom of the frame.",
+  "spectator": "a fictional man in his late 20s with short curly black hair, a trimmed beard and an olive-green overshirt, standing one metre away facing the camera, framed from the waist up",
+  "rules": "Hands are anatomically correct with five fingers each. Objects keep the same size, count and design throughout, except for the one impossible moment described. Real-world weight, reflections and shadows. Audio: natural room sound and object sounds only. No dialogue, no music, no text overlay, no logos.",
+  "concepts": {
+    "coin_glass": {
+      "title": "Coin passes through solid glass",
+      "duration": 10, "reveal": 6.5,
+      "setting": "cosy living room at night, teal wall, warm LED strip glowing along a shelf, shallow depth of field.",
+      "beats": [
+        [0, 2, "The performer's right hand holds up one large silver coin; the left palm is open and empty. The spectator holds an empty clear drinking glass and watches sceptically."],
+        [2, 4, "The performer closes the coin inside the left fist, then takes the empty glass from the spectator with the right hand."],
+        [4, 6, "The performer holds the glass upright above the closed left fist and lowers it slowly until its solid base touches the fist. The spectator leans in."],
+        [6, 7, "The left fist opens flat under the glass: the palm is empty, and with a clear clink the coin is now inside the glass, resting on its bottom."],
+        [7, 10, "The performer gives the glass back. The spectator tilts it, sees the coin sliding inside, and looks up at the camera with wide eyes and an open-mouthed laugh."]
+      ]
+    },
+    "card_window": {
+      "title": "Card ends up on the other side of the window",
+      "duration": 10, "reveal": 6,
+      "setting": "bright apartment with one large closed window, city skyline outside, daylight. The spectator stands outside on the balcony, behind the glass.",
+      "beats": [
+        [0, 2, "The performer's hand shows a single red playing card to the spectator through the closed window."],
+        [2, 5, "The performer presses the card flat on the inside of the glass and rubs it in small circles with the palm covering it."],
+        [5, 6, "The hand stops moving. The spectator frowns and moves closer."],
+        [6, 7, "The performer pulls the empty hand away: the card is now on the outside surface of the glass."],
+        [7, 10, "The spectator peels the card off the outside of the window, turns it over and stares at the camera in shock."]
+      ]
+    },
+    "ice_bulb": {
+      "title": "Ice cube turns into a glowing light bulb",
+      "duration": 9, "reveal": 5.5,
+      "setting": "dim kitchen counter at night, warm pendant light, dark green tiles.",
+      "beats": [
+        [0, 2, "The performer holds up a clear ice cube between finger and thumb, a drop of water falling from it. The spectator watches."],
+        [2, 5, "The performer closes both hands around the ice cube and squeezes. Warm light starts leaking between the fingers."],
+        [5, 6, "The hands open: the ice cube is gone, a small round glass light bulb glows in the palm with no wires."],
+        [6, 9, "The spectator's face is lit by the warm glow; the spectator touches the bulb carefully, then laughs in disbelief."]
+      ]
+    },
+    "water_stays": {
+      "title": "Water stays in an upside-down glass",
+      "duration": 9, "reveal": 5,
+      "setting": "outdoor cafe table on a sunny afternoon, blurred street behind.",
+      "beats": [
+        [0, 2, "The performer holds a full glass of water; the spectator pours in a last splash to prove that it is real."],
+        [2, 5, "The performer covers the top with one palm and turns the glass upside down above the table. The spectator pulls back, expecting a splash."],
+        [5, 6, "The performer takes the lower hand away: the glass is upside down and open, and the water stays inside, gently wobbling."],
+        [6, 9, "The spectator pokes a finger up into the water, pulls it out dripping and looks at the camera amazed."]
+      ]
+    },
+    "wall_wipe": {
+      "title": "Fitout: wipe a bare wall into finished marble",
+      "duration": 9, "reveal": 4, "spectator": false,
+      "setting": "unfinished apartment interior, raw grey concrete wall, cables hanging, dusty floor, a bright work light.",
+      "beats": [
+        [0, 2, "The performer's hand knocks twice on the raw concrete wall, dust falling."],
+        [2, 4, "The performer lays a flat palm on the wall and pauses."],
+        [4, 7, "The palm wipes slowly from left to right; exactly behind the hand the concrete becomes polished white marble with gold veins, edge to edge, like wiping fog off glass."],
+        [7, 9, "The hand leaves the frame. The whole wall is finished marble with warm recessed LED light along the top, the floor clean and reflective."]
+      ]
+    },
+    "blueprint_room": {
+      "title": "Fitout: a floor plan pops up into a real room",
+      "duration": 10, "reveal": 4.5, "spectator": false,
+      "setting": "wooden office desk with a large flat paper floor plan, pencil, scale ruler, morning light.",
+      "beats": [
+        [0, 2, "The performer's hands smooth out the flat paper floor plan on the desk."],
+        [2, 4, "One finger traces the outline of a living room on the plan, and the pencil lines begin to glow faintly."],
+        [4, 7, "The performer pinches the paper and lifts: the walls rise out of the drawing and become a detailed miniature room with oak floor, sofa and kitchen."],
+        [7, 10, "The finger flicks a tiny switch and the miniature ceiling lights turn on, warm and realistic. The hand pulls back to show it whole."]
+      ]
+    },
+    "swatch_room": {
+      "title": "Fitout: a paint swatch recolours the room",
+      "duration": 9, "reveal": 4, "spectator": false,
+      "setting": "empty plain white modern living room, large window, simple beige sofa, daylight.",
+      "beats": [
+        [0, 2, "The performer holds up a fan of paint swatches in front of the white room and pulls out one deep green card."],
+        [2, 4, "The performer presses the green card flat on the white wall and holds it there."],
+        [4, 7, "The performer pulls the card away and deep green spreads outward from that spot across the whole wall like ink in water, stopping cleanly at the edges."],
+        [7, 9, "Brass wall lamps switch on against the finished green wall. The hand gives a thumbs up."]
+      ]
+    },
+    "phone_reach": {
+      "title": "Pull a real object out of a phone screen",
+      "duration": 9, "reveal": 5,
+      "setting": "park bench on a bright day, soft green background.",
+      "beats": [
+        [0, 2, "The performer holds a phone showing a photo of a red apple, the screen facing the camera. The spectator looks at it, unimpressed."],
+        [2, 5, "The performer's other hand pushes its fingertips into the screen, which ripples like water."],
+        [5, 6, "The hand pulls a real red apple out of the phone; the photo on the screen now shows only an empty table."],
+        [6, 9, "The performer hands the apple over. The spectator bites it with a crunch, freezes and stares at the camera."]
+      ]
+    }
+  }
+}
