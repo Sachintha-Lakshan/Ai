@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Flow prompt generator</title>
+<meta name="claude:search" content="A prompt generator for short vertical videos. Pick or shuffle a POV magic trick or interior fitout idea, choose the character, place, light and length, then copy a timed prompt for Google Flow, plus on-screen hook, title and hashtags. Type your own idea and Claude writes it as a timed prompt. Burgundy header with a coin and glass drawing.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0a12);--ink:light-dark(#2a0a17,#fbe9ee);--soft:light-dark(#f8e8ec,#33121f);--line:light-dark(#dfbcc7,#5f2a3d);--mute:light-dark(#74465a,#d3a5b4);--blue:light-dark(#1558c0,#8ab8ff);--on:light-dark(#fff,#0b1c38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:#5b1230;color:#fff;overflow:hidden}
+.in{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
+header .in{display:grid;grid-template-columns:minmax(0,1fr) clamp(110px,24vw,250px);gap:20px;align-items:end}
+header .t{padding-block:clamp(22px,4vw,44px)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+header p{margin:0 0 18px;max-width:46ch;color:#f6d5de}
+header svg{display:block;width:100%}
+h2{font-size:22px;line-height:1.15;margin:0 0 12px}
+button,select,textarea,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:none;padding:8px 16px;cursor:pointer;font-weight:500}
+button:hover{background:var(--soft)}
+button.go{background:var(--blue);color:var(--on);border-color:transparent;font-weight:700}
+header button{background:#fff;color:#5b1230;border:0;font-weight:700}header button:hover{background:#f8dbe3}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}header :focus-visible{outline-color:#fff}
+button:disabled{opacity:.55;cursor:default}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(20px,4vw,52px);padding-block:28px 48px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.tabs{margin-bottom:10px}[aria-pressed=true]{background:var(--ink);color:var(--bg)}[aria-pressed=true]:hover{background:var(--ink)}
+#ideas{display:grid;max-height:430px;overflow-y:auto;border-block:1px solid var(--line)}
+#ideas button{border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:start;padding:10px 12px}
+#ideas button[aria-pressed=true]{background:var(--blue);color:var(--on)}
+label{display:block;font-weight:500;margin-bottom:4px}
+select,textarea,input{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 12px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
+#prompt{height:390px;line-height:1.5;resize:vertical;background:var(--soft)}
+.bar{display:flex;gap:3px;margin-bottom:22px}
+.bar div{background:var(--soft);padding:8px 10px;font-size:14px;line-height:1.3}.bar b{display:block}
+.bar .hit{background:#5b1230;color:#fff}
+.act{margin:12px 0 30px;align-items:center}
+.kit{border-top:1px solid var(--line)}.kit>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.kit small,.note{color:var(--mute);font-size:14px}.kit small{display:block}.kit p{margin:0;overflow-wrap:anywhere}
+#own{margin-top:26px}#own textarea{height:92px;resize:vertical;margin-bottom:10px}
+.how{background:var(--soft);padding-block:30px}.how ol{margin:0;padding-left:1.3em;max-width:68ch}.how li{margin-bottom:8px}a{color:var(--blue)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#ideas{max-height:264px}#own{margin-top:20px}}
+@media(max-width:420px){.bar{flex-direction:column}.bar div{flex:none!important}}
+</style></head><body>
+<header><div class="in"><div class="t"><h1>Flow prompt generator</h1>
+<p>Pick an idea, copy the prompt, paste it into Google Flow. Every prompt is one unbroken POV shot with one impossible moment.</p>
+<button id="shuffle">Shuffle everything</button></div>
+<svg viewBox="0 0 250 230" role="img" aria-label="A coin dropping into a glass through its base"><path d="M0 230V120Q90 60 250 96V230Z" fill="#741a3f"/><path d="M58 34 78 196Q125 212 172 196L192 34Z" fill="#a9cdf7" opacity=".34"/><path d="M58 34 78 196Q125 212 172 196L192 34" fill="none" stroke="#dcebff" stroke-width="4" stroke-linejoin="round"/><ellipse cx="125" cy="34" rx="67" ry="13" fill="#5b1230" fill-opacity=".45" stroke="#dcebff" stroke-width="4"/><path d="M76 180Q125 196 174 180L172 196Q125 212 78 196Z" fill="#dcebff" opacity=".65"/><path d="M76 56 90 168" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".6"/><g transform="rotate(-24 128 138)"><ellipse cx="131" cy="141" rx="33" ry="29" fill="#8b8f9c"/><ellipse cx="128" cy="137" rx="33" ry="29" fill="#e3e6ec"/><ellipse cx="128" cy="137" rx="25" ry="21" fill="none" stroke="#9ea3b0" stroke-width="3"/><path d="M118 144 128 124 138 144Z" fill="#9ea3b0"/></g></svg>
+</div></header>
+<main class="in">
+<section><h2>Ideas</h2><div class="row tabs" id="tabs"></div><div id="ideas"></div>
+<form id="own"><label for="idea">Your own idea</label><textarea id="idea" maxlength="600" placeholder="Example: I tap a dead office plant and it grows into a small tree"></textarea>
+<div class="row"><button class="go" id="write">Write it with Claude</button><button type="button" id="new5">Invent an idea for me</button></div><p class="note" id="msg" role="status"></p></form></section>
+<section><h2 id="name"></h2><div class="bar" id="bar"></div>
+<div class="opts"><div><label for="who">Person watching</label><select id="who"></select></div><div><label for="place">Place</label><select id="place"></select></div><div><label for="light">Light</label><select id="light"></select></div><div><label for="len">Length</label><select id="len"><option value="10">10 seconds</option><option value="8">8 seconds</option><option value="6">6 seconds</option></select></div></div>
+<label for="prompt">Prompt for Google Flow (you can edit it)</label><textarea id="prompt" spellcheck="false"></textarea>
+<div class="row act"><button class="go" id="copy">Copy prompt</button><button id="undo">Undo my edits</button></div>
+<h2>For the upload</h2><div class="kit" id="kit"></div></section></main>
+<section class="how"><div class="in"><h2>In Google Flow</h2><ol>
+<li>Open <a href="https://labs.google/flow" rel="noopener">Google Flow</a>, choose the newest Omni Flash model, set vertical 9:16 and the same length as here.</li>
+<li>Test at the lowest resolution first. Check the fingers, the object and the moment of the trick, then make the final version.</li>
+<li>If a clip goes wrong, change one thing at a time in the prompt.</li>
+<li>When you upload a realistic clip, answer Yes to YouTube's AI question. Do not show AI rooms as finished client projects.</li></ol></div></section>
+<script>
+{
+const $=i=>document.getElementById(i);
+// name, group, place, light, setup, action, reveal, ending, hook, fixed place?
+const R=[
+["Coin through solid glass","Magic","a cosy living room with a teal wall","night","The performer's right hand holds up one large silver coin; the left palm is open and empty. The spectator holds an empty clear glass.","The performer closes the coin in the left fist, takes the glass with the right hand and lowers its solid base slowly onto the fist.","The left fist opens flat under the glass: the palm is empty and, with a clear clink, the coin is now inside the glass.","The performer gives the glass back. The spectator tilts it, sees the coin slide inside and looks at the camera with wide eyes.","Watch the coin"],
+["Card through the window","Magic","an apartment with one large closed window; the spectator stands outside on the balcony, behind the glass","day","The performer shows a single red playing card to the spectator through the closed window.","The performer presses the card flat on the inside of the glass and rubs it in small circles, the palm covering it.","The empty hand pulls away: the card is now on the outside surface of the glass.","The spectator peels the card off the outside, turns it over and stares at the camera.","The window is closed",1],
+["Ice cube becomes a light bulb","Magic","a kitchen counter with dark green tiles","night","The performer holds up one clear ice cube, a drop of water falling from it.","The performer closes both hands around the ice cube and squeezes; warm light starts to leak between the fingers.","The hands open: the ice is gone and one small round light bulb glows on the palm with no wires.","The spectator, lit by the glow, touches the bulb carefully and laughs in disbelief.","It was just ice"],
+["Water stays in an upside-down glass","Magic","a street cafe table","day","The performer holds one full glass of water; the spectator adds a last splash to prove it is real.","The performer covers the top with one palm and turns the glass upside down. The spectator pulls back.","The lower hand moves away: the glass is open and upside down, and the water stays inside, gently wobbling.","The spectator pokes a finger up into the water, pulls it out dripping and looks at the camera.","No lid. No trick?"],
+["Apple out of a phone","Magic","a park bench","day","The performer holds a phone showing a photo of one red apple, the screen facing the camera. The spectator looks unimpressed.","The other hand pushes its fingertips into the screen, which ripples like water.","The hand pulls a real red apple out; the photo on the screen now shows an empty table.","The spectator bites the apple with a crunch, freezes and stares at the camera.","That was a photo"],
+["Drawn key opens a real lock","Magic","a wooden desk beside a bookshelf","night","The performer shows a white paper with a pencil drawing of one old key, and a closed brass padlock.","The performer pinches the drawn key and peels it slowly up from the paper.","The drawing leaves the paper and becomes a real metal key; the paper is now blank.","The key turns, the padlock clicks open and the spectator covers their mouth.","I drew this key"],
+["Banknote turns to butterflies","Magic","a rooftop terrace with plants","sunset","The performer shows one plain green paper note, front and back.","The performer folds it small and closes it in one fist. The spectator blows on the fist.","The fist opens: the note is gone and three small green butterflies fly up from the palm.","The spectator follows them with their eyes, laughing, and one lands on their shoulder.","Blow on my hand"],
+["Coffee poured back to beans","Magic","a small coffee bar with a wooden counter","day","The performer holds one white cup of black coffee and stirs it once.","The performer tilts the cup slowly over an empty glass jar. The spectator leans in.","Dry roasted coffee beans pour out of the cup instead of liquid, rattling into the jar.","The spectator picks up one bean, smells it and stares at the camera.","Wait for the pour"],
+["Shadow lifts a real cup","Magic","a plain room with one white wall","night","One red cup stands on a table; the performer's empty hand casts a sharp shadow on the wall behind it.","The performer moves the hand in the air, so its shadow slowly closes around the shadow of the cup.","The shadow lifts and the real red cup rises from the table with nothing touching it.","The spectator waves a hand under the floating cup and steps back in shock.","Look at the shadow",1],
+["Ring melts through a rope","Magic","a living room with a brown leather sofa","night","The spectator holds a white rope tightly by both ends. The performer shows one solid silver ring.","The performer presses the ring slowly against the middle of the tight rope.","The ring passes straight through and now hangs on the rope, both ends still held.","The spectator pulls the rope, the ring slides along it and their mouth falls open.","Hold both ends"],
+["Tattoo flies off the arm","Magic","a small studio with brick walls","day","The performer's left forearm shows one black tattoo of a small bird.","The performer strokes the tattoo twice with one finger; the ink wings begin to move.","The bird lifts off the skin as a real black bird and flies out of frame; the forearm is bare.","The spectator grabs the bare forearm, checks it and looks at the camera.","Do not blink"],
+["Orange with a surprise inside","Magic","a fruit market stall","day","The performer hands one whole orange to the spectator, who squeezes it and nods.","The performer holds the orange and peels it slowly in one long strip.","Inside the peel there is no fruit: a small glass snow globe shines on the palm.","The spectator shakes the snow globe, snow swirls inside, and they laugh in disbelief.","She checked it first".replace("She","They")],
+["Wipe concrete into marble","Fitout","an unfinished apartment with a raw grey concrete wall, hanging cables and a dusty floor","work","The performer's hand knocks twice on the raw concrete wall, dust falling.","The performer lays one flat palm on the wall and pauses.","The palm wipes from left to right; exactly behind it the concrete becomes polished white marble with gold veins.","The hand leaves. The whole wall is finished marble with warm LED light along the top.","One wipe"],
+["Floor plan pops up into a room","Fitout","a wooden office desk with a pencil and a scale ruler","day","The performer's hands smooth out one flat paper floor plan.","A finger traces the outline of the living room and the pencil lines begin to glow faintly.","The performer pinches the paper and lifts: walls rise and become a detailed miniature room with oak floor and sofa.","The finger flicks a tiny switch and the miniature ceiling lights turn on.","From paper to room"],
+["Swatch recolours the room","Fitout","an empty white living room with one large window and a beige sofa","day","The performer pulls one deep green card out of a fan of paint swatches.","The performer presses the card flat on the white wall and holds it there.","The card comes away and deep green spreads from that spot across the whole wall like ink in water.","Brass wall lamps switch on against the finished green wall. Thumbs up from the performer.","Pick a colour"],
+["Unroll a floor like a carpet","Fitout","an empty room with a bare cement floor","work","The performer holds a short roll of oak wood flooring and sets it on the bare cement.","The performer grips the edge and takes a breath, hands ready to push.","One push: the roll races away across the room and becomes a finished oak herringbone floor, wall to wall.","The hand knocks on the solid wood. Sunlight reflects on the clean floor.","Flooring in 2 seconds"],
+["Pull a kitchen out of the wall","Fitout","an unfinished kitchen with blank plaster walls and pipe ends","work","The performer's finger draws a rectangle on the blank plaster wall with chalk.","The performer grips the chalk line with the fingertips, like the edge of a drawer.","The performer pulls: a complete kitchen of walnut cabinets and stone counter slides out of the flat wall.","Under-cabinet lights turn on and the performer runs the tap, water flowing.","Pull here"],
+["Ceiling lights by finger snap","Fitout","a dark unfinished office with an open concrete ceiling and cables","dark","The performer raises one hand towards the bare dark ceiling.","The performer holds the fingers ready to snap; the room is silent.","One snap: a clean white ceiling with long linear lights appears panel by panel from front to back.","The hand lowers. The whole office is finished: glass partitions, carpet and desks.","Snap"],
+["Peel the old bathroom away","Fitout","an old bathroom with cracked beige tiles","day","The performer taps one cracked old tile and it wobbles.","The performer lifts the corner of the old wall with a fingernail, as if it were a sticker.","The performer peels: the old tiles come off in one thin sheet, showing a finished wall of dark stone behind.","The rain shower turns on and water runs down the new stone.","Peel it like a sticker"],
+["Tiny sofa grows to full size","Fitout","an empty modern living room with oak floor","day","The performer shows a toy-size blue velvet sofa on one open palm.","The performer places it on the floor and drips one drop of water on it.","The sofa grows quickly to full size and settles on the floor with a soft thud.","The performer presses the cushion, which sinks and springs back.","Just add water"],
+["Blueprint becomes a shop","Fitout","an empty shop unit with bare block walls and a concrete floor","work","The performer holds up a blue drawing of a shop interior, lined up with the empty space behind it.","The performer lines the drawing's edges up exactly with the real walls and holds still.","The performer drops the drawing: the real space behind it is now the finished shop, with shelves, lights and counter.","The performer walks one step in and touches the counter.","Drawing vs reality"]
+].map(a=>({name:a[0],group:a[1],place:a[2],light:a[3],beats:a.slice(4,8),hook:a[8],fixed:!!a[9]}));
+const L={day:"soft natural daylight",night:"night, with a warm LED strip and soft lamps",sunset:"golden sunset light",work:"bright white work light with visible dust in the air",dark:"dim, almost dark, before the lights come on"};
+const LN={day:"Daylight",night:"Night, warm lamps",sunset:"Sunset",work:"Site work light",dark:"Dark room"};
+const P=["a man in his late 20s with short curly black hair, a trimmed beard and an olive green overshirt","a woman in her 30s with a short black bob, round glasses and a mustard sweater","a man in his 60s with silver hair, a grey moustache and a navy cardigan","a woman in her 20s with long braids, a denim jacket and small gold earrings","a man in his 40s with a shaved head and a plain white T-shirt","a woman in her 50s with wavy grey hair and a red linen shirt","a man in his 30s with a turban, a neat beard and a light blue shirt","a woman in her 30s wearing a cream hijab and a long sage green coat"];
+const PN=["Man, 20s, curly hair","Woman, 30s, black bob","Man, 60s, silver hair","Woman, 20s, braids","Man, 40s, shaved head","Woman, 50s, grey hair","Man, 30s, turban","Woman, 30s, hijab"];
+const Q=["a cosy living room with a teal wall","a modern kitchen with a stone counter","a street cafe table","a rooftop terrace with a city skyline","a small workshop with wooden tools","a quiet library aisle","a beach promenade"];
+let mine=[];try{mine=JSON.parse(localStorage.flowIdeas||"[]")}catch{}
+let S={tab:"All",idea:R[0].name,who:0,place:"",light:"",len:10,edit:null,draft:""};
+try{S={...S,...JSON.parse(localStorage.flowState||"{}")}}catch{}
+const all=()=>[...mine,...R],cur=()=>all().find(x=>x.name===S.idea)||R[0];
+const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+const pick=a=>a[Math.random()*a.length|0];
+const cuts=()=>{const n=+S.len;return [0,.2,.5,.7,1].map(f=>Math.round(f*n*2)/2)};
+const person=i=>i.solo||i.group==="Fitout";
+function text(){const i=cur(),c=cuts(),solo=person(i);
+return [`Photorealistic vertical 9:16 smartphone video, ${S.len} seconds, natural and slightly imperfect like a real social clip. In a single unbroken scene, continuous shot, no cuts, no zoom. First-person POV: the camera is at the performer's eye level and only the performer's own two hands and forearms enter from the bottom of the frame.`,
+solo?"No other people in the scene.":`SPECTATOR: a fictional adult, ${P[S.who]}, standing one metre away and facing the camera, framed from the waist up.`,
+`SETTING: ${S.place&&!i.fixed?S.place:i.place}. Light: ${L[S.light||i.light]||L.day}.`,"ACTION, exact timing:",
+...i.beats.map((b,n)=>`[${c[n]}-${c[n+1]}s] ${b}`),
+`RULES: Hands are anatomically correct with five fingers each. Objects keep the same size, count and design, except in the one impossible moment. Real weight, reflections and shadows. Audio: natural room and object sounds only. No dialogue, no music, no text on screen, no logos.`].join("\n")}
+function save(){try{localStorage.flowState=JSON.stringify(S);localStorage.flowIdeas=JSON.stringify(mine)}catch{}window.claude?.hot?.snapshot?.(()=>({S,mine}))}
+async function copy(t,b){const old=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch{if(b.id==="copy"){$("prompt").focus();$("prompt").select()}b.textContent="Press copy on your device"}setTimeout(()=>b.textContent=old,1600)}
+const fill=(s,o,v)=>{s.replaceChildren(...o.map(([a,b])=>el("option",{value:a,textContent:b})));s.value=v};
+function draw(){const i=cur(),c=cuts(),solo=person(i);
+$("tabs").replaceChildren(...["All","Magic","Fitout",...(mine.length?["Mine"]:[])].map(t=>{const b=el("button",{textContent:t,onclick(){S.tab=t;draw()}});b.setAttribute("aria-pressed",S.tab===t);return b}));
+const top=$("ideas").scrollTop;
+$("ideas").replaceChildren(...all().filter(x=>S.tab==="All"||(S.tab==="Mine"?mine.includes(x):x.group===S.tab&&!mine.includes(x))).map(x=>{const b=el("button",{textContent:x.name,onclick(){S.idea=x.name;S.light="";S.edit=null;draw()}});b.setAttribute("aria-pressed",x===i);return b}));$("ideas").scrollTop=top;
+$("name").textContent=i.name;
+$("bar").replaceChildren(...["Setup","Tension","The moment","Reaction"].map((t,n)=>{const d=el("div",{className:n===2?"hit":""},el("b",{textContent:n===3&&solo?"Finish":t}),`${c[n]}–${c[n+1]}s`);d.style.flex=`${c[n+1]-c[n]} 1 0`;return d}));
+fill($("who"),solo?[[0,"Hands only"]]:PN.map((n,k)=>[k,n]),solo?0:S.who);$("who").disabled=solo;
+const lock=i.fixed||i.group==="Fitout";fill($("place"),[["","As in the idea"],...(lock?[]:Q.map(q=>[q,q[0].toUpperCase()+q.slice(1)]))],lock?"":S.place);$("place").disabled=lock;
+fill($("light"),Object.entries(LN),S.light||i.light);$("len").value=S.len;
+$("prompt").value=S.edit??text();$("undo").disabled=S.edit==null;
+const fit=i.group==="Fitout",kit=[["Text on screen, first 2 seconds",i.hook],["Title",`${i.name}${fit?" in seconds":""} #shorts`],["Description",fit?"Interior fitout magic, made with AI. Which room should be next?\n#interiordesign #fitout #renovation #aivideo #reels":"How did that happen? Made with AI.\n#magic #pov #illusion #aivideo #reels"],["Music",`Tension from the start, near silence, then the drop at ${c[2]}s`]];
+$("kit").replaceChildren(...kit.map(([a,b])=>{const u=el("button",{textContent:"Copy"});u.setAttribute("aria-label","Copy "+a.toLowerCase());u.onclick=()=>copy(b,u);return el("div",{},el("p",{},el("small",{textContent:a}),b),u)}));
+save()}
+for(const k of["who","place","light","len"])$(k).onchange=e=>{S[k]=k==="who"||k==="len"?+e.target.value:e.target.value;S.edit=null;draw()};
+$("prompt").oninput=e=>{S.edit=e.target.value;$("undo").disabled=false;save()};
+$("undo").onclick=()=>{S.edit=null;draw()};
+$("copy").onclick=e=>copy($("prompt").value,e.target);
+$("idea").oninput=e=>{S.draft=e.target.value;save()};
+$("shuffle").onclick=()=>{const pool=all().filter(x=>x.name!==S.idea&&(S.tab==="All"||(S.tab==="Mine"?mine.includes(x):x.group===S.tab))),x=pick(pool.length?pool:R);S.idea=x.name;S.who=Math.random()*P.length|0;S.place=Math.random()<.5?"":pick(Q);S.light="";S.edit=null;draw();document.querySelector("#ideas [aria-pressed=true]")?.scrollIntoView({block:"nearest"})};
+let ask=null;
+async function write(idea){if(!ask)return;for(const b of["write","new5"])$(b).disabled=true;$("msg").textContent="Claude is writing the idea…";
+try{const r=await ask.json(`You write shot ideas for 6 to 10 second photoreal vertical videos made by an AI video model. Format: first-person POV, one unbroken shot, only the performer's hands visible, exactly ONE impossible visual moment, simple objects, no dialogue.
+${idea?`Turn this idea into that format, keeping its core: <idea>${idea}</idea>`:`Invent one fresh idea with a surprising, instantly readable visual. Group: ${S.tab==="Fitout"?"Fitout (interior construction and design)":S.tab==="Magic"?"Magic (close-up trick for a spectator)":"Magic or Fitout"}. Do not repeat: ${all().map(x=>x.name).join("; ")}.`}
+Use fictional adults only, no real people, brands, copyrighted characters, or acts that are dangerous to copy. Call the camera person "the performer" and the watcher "the spectator". Each beat is one or two short concrete sentences describing only what is visible.
+Reply with JSON only: {"name":"max 6 words","group":"Magic" or "Fitout","solo":true if no spectator,"place":"noun phrase, no light","light":"day"|"night"|"sunset"|"work"|"dark","beats":["setup","tension","the impossible moment","reaction or finish"],"hook":"max 4 words"}`);
+const s=(v,n)=>String(v??"").trim().slice(0,n);
+if(!r||!Array.isArray(r.beats)||r.beats.length!==4||!s(r.name,60))throw 0;
+let name=s(r.name,60);while(all().some(x=>x.name===name))name+=" 2";
+mine.unshift({name,group:r.group==="Fitout"?"Fitout":"Magic",solo:!!r.solo,place:s(r.place,200)||"a plain bright room",light:L[r.light]?r.light:"day",beats:r.beats.map(b=>s(b,400)),hook:s(r.hook,40),fixed:true});
+mine=mine.slice(0,60);S.idea=name;S.tab="Mine";S.light="";S.edit=null;$("msg").textContent="Done. It is saved under Mine on this device.";draw();$("name").scrollIntoView({block:"center"})}
+catch(e){$("msg").textContent=e?.code==="rate_limited"?"Too many requests. Wait a few minutes, then try again.":e?.code==="not_granted"?"Claude access was not allowed. The ideas in the list still work.":"That did not work. Please try again."}
+for(const b of["write","new5"])$(b).disabled=false}
+$("own").onsubmit=e=>{e.preventDefault();const t=$("idea").value.trim();t?write(t):($("msg").textContent="Type your idea first.")};
+$("new5").onclick=()=>write("");
+const start=d=>{if(d?.S){S=d.S;mine=d.mine||mine}$("idea").value=S.draft||"";draw()};
+start();window.claude?.hot?.ready?.(d=>{if(d?.S)start(d)});
+(async()=>{ask=await window.claude?.use?.("sample")||null;if(!ask){$("write").hidden=$("new5").hidden=true;$("own").hidden=true}})();
+}
+</script></body></html>
