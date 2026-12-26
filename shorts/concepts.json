@@ -5,14 +5,13 @@
   "concepts": {
     "coin_glass": {
       "title": "Coin passes through solid glass",
-      "duration": 10, "reveal": 6.5,
-      "setting": "cosy living room at night, teal wall, warm LED strip glowing along a shelf, shallow depth of field.",
+      "duration": 10, "reveal": 6,
+      "setting": "cosy living room at night, teal wall, warm LED strip along a shelf, a small wooden table in front of the camera.",
       "beats": [
-        [0, 2, "The performer's right hand holds up one large silver coin; the left palm is open and empty. The spectator holds an empty clear drinking glass and watches sceptically."],
-        [2, 4, "The performer closes the coin inside the left fist, then takes the empty glass from the spectator with the right hand."],
-        [4, 6, "The performer holds the glass upright above the closed left fist and lowers it slowly until its solid base touches the fist. The spectator leans in."],
-        [6, 7, "The left fist opens flat under the glass: the palm is empty, and with a clear clink the coin is now inside the glass, resting on its bottom."],
-        [7, 10, "The performer gives the glass back. The spectator tilts it, sees the coin sliding inside, and looks up at the camera with wide eyes and an open-mouthed laugh."]
+        [0, 2, "One empty clear glass stands upright on the table, open end up. The performer's right hand holds one large silver coin beside the glass. The spectator stands behind the table and watches."],
+        [2, 5, "The right hand presses the coin flat against the outside of the glass wall, halfway up, and taps it on the glass twice."],
+        [5, 7, "The fingertips push and the coin passes slowly through the side wall into the glass, then drops to the bottom with a clink. The fingertips stay outside. The glass is never turned over."],
+        [7, 10, "The empty right hand moves out of frame. The spectator lifts the glass, keeps it upright, shakes the coin at the bottom and looks at the camera with wide eyes."]
       ]
     },
     "card_window": {
