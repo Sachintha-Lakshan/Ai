@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Flow prompt generator</title>
-<meta name="claude:search" content="A prompt generator for short vertical videos. Pick or shuffle a POV magic trick or interior fitout idea, choose the character, place, light and length, then copy a timed prompt for Google Flow, plus on-screen hook, title and hashtags. Type your own idea and Claude writes it as a timed prompt. Burgundy header with a coin and glass drawing.">
+<meta name="claude:search" content="A prompt generator for short vertical videos. Pick or shuffle a POV magic trick or interior fitout idea, choose the character, place, light and length, then copy a detailed JSON or plain-text prompt for Google Flow, plus on-screen hook, title and hashtags. Type your own idea and Claude writes it as a full prompt. Burgundy header with a coin and glass drawing.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
 <style>
@@ -33,7 +33,8 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(20
 label{display:block;font-weight:500;margin-bottom:4px}
 select,textarea,input{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 12px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
-#prompt{height:390px;line-height:1.5;resize:vertical;background:var(--soft)}
+.fmt{justify-content:space-between;align-items:center;margin-bottom:8px}.fmt label{margin:0}
+#prompt{height:560px;line-height:1.5;font-size:16px;resize:vertical;background:var(--soft)}
 .bar{display:flex;gap:3px;margin-bottom:22px}
 .bar div{background:var(--soft);padding:8px 10px;font-size:14px;line-height:1.3}.bar b{display:block}
 .bar .hit{background:#5b1230;color:#fff}
@@ -56,12 +57,13 @@ select,textarea,input{width:100%;min-height:44px;font-size:16px;border:1px solid
 <div class="row"><button class="go" id="write">Write it with Claude</button><button type="button" id="new5">Invent an idea for me</button></div><p class="note" id="msg" role="status"></p></form></section>
 <section><h2 id="name"></h2><div class="bar" id="bar"></div>
 <div class="opts"><div><label for="who">Person watching</label><select id="who"></select></div><div><label for="place">Place</label><select id="place"></select></div><div><label for="light">Light</label><select id="light"></select></div><div><label for="len">Length</label><select id="len"><option value="10">10 seconds</option><option value="8">8 seconds</option><option value="6">6 seconds</option></select></div></div>
-<label for="prompt">Prompt for Google Flow (you can edit it)</label><textarea id="prompt" spellcheck="false"></textarea>
+<div class="row fmt"><label for="prompt">Prompt for Google Flow (you can edit it)</label><div class="row" id="fmt"><button data-f="json">JSON</button><button data-f="text">Plain text</button></div></div><textarea id="prompt" spellcheck="false"></textarea>
 <div class="row act"><button class="go" id="copy">Copy prompt</button><button id="undo">Undo my edits</button></div>
 <h2>For the upload</h2><div class="kit" id="kit"></div></section></main>
 <section class="how"><div class="in"><h2>In Google Flow</h2><ol>
 <li>Open <a href="https://labs.google/flow" rel="noopener">Google Flow</a>, choose the newest Omni Flash model, set vertical 9:16 and the same length as here.</li>
 <li>Test at the lowest resolution first. Check the fingers, the object and the moment of the trick, then make the final version.</li>
+<li>Paste the whole JSON, including the first and last bracket. If Flow ignores part of it, try Plain text.</li>
 <li>If a clip goes wrong, change one thing at a time in the prompt.</li>
 <li>When you upload a realistic clip, answer Yes to YouTube's AI question. Do not show AI rooms as finished client projects.</li></ol></div></section>
 <script>
@@ -91,25 +93,66 @@ const R=[
 ["Tiny sofa grows to full size","Fitout","an empty modern living room with oak floor","day","The performer shows a toy-size blue velvet sofa on one open palm.","The performer places it on the floor and drips one drop of water on it.","The sofa grows quickly to full size and settles on the floor with a soft thud.","The performer presses the cushion, which sinks and springs back.","Just add water"],
 ["Blueprint becomes a shop","Fitout","an empty shop unit with bare block walls and a concrete floor","work","The performer holds up a blue drawing of a shop interior, lined up with the empty space behind it.","The performer lines the drawing's edges up exactly with the real walls and holds still.","The performer drops the drawing: the real space behind it is now the finished shop, with shelves, lights and counter.","The performer walks one step in and touches the counter.","Drawing vs reality"]
 ].map(a=>({name:a[0],group:a[1],place:a[2],light:a[3],beats:a.slice(4,8),hook:a[8],fixed:!!a[9]}));
-const L={day:"soft natural daylight",night:"night, with a warm LED strip and soft lamps",sunset:"golden sunset light",work:"bright white work light with visible dust in the air",dark:"dim, almost dark, before the lights come on"};
+const D={
+"Coin through solid glass":["one large silver coin, 4 cm wide, worn edge|one tall clear drinking glass with a thick solid base, empty and dry","The solid base stays intact; the coin is simply inside the glass on the frame it touches the palm, bounces once and settles flat","soft skin rub on metal|quiet glass tap on knuckles|one bright clink of coin on glass|coin sliding and rattling in the glass"],
+"Card through the window":["one red-backed playing card with a white border|one large clean closed window pane, faint reflections","While hidden by the palm the card changes sides; afterwards the glass surface and its reflections are clearly in front of the card","card tap on glass|dry rubbing on glass|soft pop, then silence|card peeling off, muffled gasp behind the glass"],
+"Ice cube becomes a light bulb":["one clear square ice cube, 3 cm, wet edges|one small round clear light bulb with a glowing filament","Light grows through the fingers from dim to warm, then the open palm shows the lit bulb and a few water drops","water drip|ice creaking under pressure|soft electric hum starting|bulb hum, quiet laugh"],
+"Water stays in an upside-down glass":["one plain clear glass, filled to 2 cm below the rim|a small water jug","The water surface hangs level at the open rim, trembling, with light passing through it; not a drop falls","water pouring|glass turning in a wet hand|sudden silence, one tiny wobble sound|finger splash and drips on the table"],
+"Apple out of a phone":["one black smartphone, plain, no logo|one glossy red apple with a short stem","Rings spread over the screen from the fingertips like water; the apple comes out stem first, growing to real size","park birds|soft watery ripple|wet pop as the apple comes free|loud crunchy bite"],
+"Drawn key opens a real lock":["one white paper sheet with a pencil drawing of an old key|one closed brass padlock|one dark iron key, same shape as the drawing","Pencil lines thicken into metal from the handle to the teeth as the key lifts off, leaving clean white paper","paper rustle|slow paper peeling|metal ring as the key becomes solid|key turning, padlock click"],
+"Banknote turns to butterflies":["one plain green paper note with no real currency design|three small green butterflies, same green as the note","The fold opens like wings, splits into three and flies up in a loose spiral","paper flick|paper folding, one breath of air|soft fluttering of wings|light laugh, city ambience"],
+"Coffee poured back to beans":["one white ceramic cup of black coffee with steam|one empty clear glass jar|dark roasted coffee beans","At the lip of the cup the liquid breaks into dry beans in mid-air; the cup ends clean and empty","spoon stirring in a cup|cafe murmur drops away|dry beans rattling into glass|one bean rolling on wood, a sniff"],
+"Shadow lifts a real cup":["one plain red ceramic cup on a small wooden table|one sharp hand shadow on the wall","The cup rises 20 cm exactly in step with its shadow, turning slightly, and hangs still in the air","cup set down on wood|low room tone|soft scrape as the cup leaves the table|air swish of a waving hand, step back"],
+"Ring melts through a rope":["one thick white cotton rope, 1 metre|one solid polished silver ring, 6 cm wide","The metal softens like liquid only where it touches the rope, passes through and turns solid again; the rope is uncut","rope stretching tight|metal pressing on rope|short metallic shimmer|ring sliding along the rope"],
+"Tattoo flies off the arm":["one black ink tattoo of a small bird, 6 cm wide|one small black bird, same shape as the tattoo","Ink wings beat flat on the skin, the body lifts into three dimensions with real feathers, and the skin below is clean","quiet room|finger stroking skin|sudden flutter of feathers|wings fading away, short gasp"],
+"Orange with a surprise inside":["one bright whole orange, no marks|one glass snow globe the size of the fruit, tiny house inside","The last piece of peel falls away and shows curved glass catching the light, with snow already moving","market ambience, squeeze of fruit|slow tearing of peel|light glass chime|snow globe shake, laugh"],
+"Wipe concrete into marble":["one raw grey concrete wall with small holes and stains|polished white marble slabs with thin gold veins","A clean edge follows the side of the hand; ahead of it rough concrete, behind it mirror-polished marble with the hand reflected in it","two dull knocks, dust falling|room goes quiet|long smooth stone swipe|soft click, LED strip fades on"],
+"Floor plan pops up into a room":["one large white paper floor plan with black pencil lines|one detailed miniature living room, 1:50 scale","Pencil lines fold upwards into thin walls, then floor, sofa and rug grow into place in order","paper smoothing|pencil line shimmer|paper folding and small wooden clicks|tiny switch click"],
+"Swatch recolours the room":["one fan of paint swatch cards|one deep green card|a beige linen sofa","Colour spreads from the card in a soft uneven ring, then the edge straightens and stops exactly at ceiling, corners and skirting","cards flicking|card pressed on plaster|soft liquid spread|two lamp clicks"],
+"Unroll a floor like a carpet":["one short thick roll of oak flooring|finished oak herringbone floor with thin joints","The roll races away in a straight line, planks flattening and locking behind it, and the last board clicks at the far wall","roll set down on cement|one breath|fast wooden rattle moving away|solid knock on wood"],
+"Pull a kitchen out of the wall":["white chalk|walnut cabinets with thin black handles|light grey stone counter with sink and tap","The flat wall slides out as one deep block, with chalk lines becoming the cabinet edges and dust falling from the sides","chalk scratching|fingers gripping plaster|heavy smooth drawer slide, soft stop|light click, running water"],
+"Ceiling lights by finger snap":["white ceiling panels|long linear LED lights|glass partitions, grey carpet, oak desks","Panels flip down and lock one row after another, front to back, each row switching its light on","empty room echo|silence|one sharp snap, then a fast run of clicks|quiet office air hum"],
+"Peel the old bathroom away":["cracked beige square tiles|one large dark stone wall|a round brass rain shower","The tiled wall bends like a thin printed sheet, curling towards the camera, with solid stone behind it","tap on loose tile|nail lifting an edge|long sticker peel|water rain on stone"],
+"Tiny sofa grows to full size":["one toy-size blue velvet sofa, 8 cm|the same sofa at full size, 2 metres|one water drop","It swells evenly in under two seconds, velvet stretching smooth and legs touching the floor last","small toy set on wood|one drip|rising stretch sound, soft thud|cushion press"],
+"Blueprint becomes a shop":["one large blue drawing with white lines|oak shelves, round pendant lights, a curved white counter","The drawing falls out of frame and the real space behind it is already finished in exactly the same lines","paper unrolling|paper going still|paper drop, low whoosh|one footstep, tap on the counter"]};
 const LN={day:"Daylight",night:"Night, warm lamps",sunset:"Sunset",work:"Site work light",dark:"Dark room"};
 const P=["a man in his late 20s with short curly black hair, a trimmed beard and an olive green overshirt","a woman in her 30s with a short black bob, round glasses and a mustard sweater","a man in his 60s with silver hair, a grey moustache and a navy cardigan","a woman in her 20s with long braids, a denim jacket and small gold earrings","a man in his 40s with a shaved head and a plain white T-shirt","a woman in her 50s with wavy grey hair and a red linen shirt","a man in his 30s with a turban, a neat beard and a light blue shirt","a woman in her 30s wearing a cream hijab and a long sage green coat"];
 const PN=["Man, 20s, curly hair","Woman, 30s, black bob","Man, 60s, silver hair","Woman, 20s, braids","Man, 40s, shaved head","Woman, 50s, grey hair","Man, 30s, turban","Woman, 30s, hijab"];
 const Q=["a cosy living room with a teal wall","a modern kitchen with a stone counter","a street cafe table","a rooftop terrace with a city skyline","a small workshop with wooden tools","a quiet library aisle","a beach promenade"];
 let mine=[];try{mine=JSON.parse(localStorage.flowIdeas||"[]")}catch{}
-let S={tab:"All",idea:R[0].name,who:0,place:"",light:"",len:10,edit:null,draft:""};
+let S={tab:"All",idea:R[0].name,who:0,place:"",light:"",len:10,edit:null,draft:"",fmt:"json"};
 try{S={...S,...JSON.parse(localStorage.flowState||"{}")}}catch{}
 const all=()=>[...mine,...R],cur=()=>all().find(x=>x.name===S.idea)||R[0];
 const el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
 const pick=a=>a[Math.random()*a.length|0];
 const cuts=()=>{const n=+S.len;return [0,.2,.5,.7,1].map(f=>Math.round(f*n*2)/2)};
 const person=i=>i.solo||i.group==="Fitout";
-function text(){const i=cur(),c=cuts(),solo=person(i);
-return [`Photorealistic vertical 9:16 smartphone video, ${S.len} seconds, natural and slightly imperfect like a real social clip. In a single unbroken scene, continuous shot, no cuts, no zoom. First-person POV: the camera is at the performer's eye level and only the performer's own two hands and forearms enter from the bottom of the frame.`,
-solo?"No other people in the scene.":`SPECTATOR: a fictional adult, ${P[S.who]}, standing one metre away and facing the camera, framed from the waist up.`,
-`SETTING: ${S.place&&!i.fixed?S.place:i.place}. Light: ${L[S.light||i.light]||L.day}.`,"ACTION, exact timing:",
-...i.beats.map((b,n)=>`[${c[n]}-${c[n+1]}s] ${b}`),
-`RULES: Hands are anatomically correct with five fingers each. Objects keep the same size, count and design, except in the one impossible moment. Real weight, reflections and shadows. Audio: natural room and object sounds only. No dialogue, no music, no text on screen, no logos.`].join("\n")}
+const LD={day:["Soft daylight from a large window on the left","5500 K, neutral","gentle soft-edged shadows"],night:["Warm LED strip in the background, soft lamp on the right as key light","3000 K, warm, with a slightly cool background","soft shadows, faces clearly visible"],sunset:["Low golden sun from behind on the right, soft fill from the front","3500 K, golden","long soft shadows, thin bright rim on hair and hands"],work:["One bright work light from the right, weak daylight behind","4500 K, neutral white","clear shadows, dust visible in the beam"],dark:["Very low ambient light until the lights switch on in the scene","4000 K after the lights turn on","deep shadows first, then even clean light"]};
+const FACE=["calm and sceptical, mouth closed","focused, eyes locked on the hands","freezes, eyebrows rise, breath held","real unforced surprise, looks from the object to the camera"];
+const CAM=["steady eye-level view, hands enter from the bottom of the frame","almost still, tiny natural hand-held sway","completely steady so the change is easy to see, object in the centre","steady, small natural drift back to show the result"];
+const list=v=>Array.isArray(v)?v:String(v||"").split("|").filter(Boolean);
+function build(){const i=cur(),c=cuts(),solo=person(i),d=i.detail||D[i.name]||["","",""],o=list(d[0]),snd=list(d[2]),l=LD[S.light||i.light]||LD.day;
+return {
+title:i.name,
+format:{type:"photorealistic live-action video",aspect_ratio:"9:16",duration_seconds:+S.len,shots:"one single unbroken shot, no cuts",look:"real smartphone clip for social media, natural and slightly imperfect"},
+camera:{point_of_view:"first person, from the performer's eyes",lens:"24 mm smartphone main camera look",height:"eye level",movement:"hand-held but steady, tiny natural sway, no zoom",focus:solo?"hands and object sharp, room also clear":"hands and object sharp, spectator clear, background softly blurred",framing:solo?"object in the centre, room fills the frame":"object in the centre, spectator from the waist up behind it"},
+performer:{visible:"only two hands and forearms, entering from the bottom of the frame",details:"adult hands, natural skin texture, short clean nails, five fingers on each hand",never_show:"face or body"},
+spectator:solo?"none, no other people in the scene":{who:`fictional adult: ${P[S.who]}`,position:"standing one metre away, facing the camera",acting:"natural and believable, not exaggerated, does not speak"},
+setting:{place:S.place&&!i.fixed?S.place:i.place,background:i.group==="Fitout"?"true-to-life room proportions and construction details, no readable text":"tidy, realistic, a few everyday details, no readable text"},
+lighting:{source:l[0],colour:l[1],shadows:l[2]},
+...(o.length?{objects:o}:{}),
+timeline:i.beats.map((b,n)=>({time:`${c[n]}-${c[n+1]}s`,part:["setup","tension","impossible moment",solo?"finish":"reaction"][n],action:b,...(solo?{}:{spectator_expression:FACE[n]}),camera:CAM[n],...(snd[n]?{sound:snd[n]}:{})})),
+impossible_moment:{at:`${c[2]}s`,...(d[1]?{how_it_looks:d[1]}:{}),rule:"this is the only impossible thing in the video, shown in full view and in one continuous motion"},
+realism:{physics:"real weight, contact, friction and gravity everywhere else",materials:"true reflections, refraction, texture and contact shadows",continuity:"same hands, clothes, room and light from start to end; objects keep their size, count and design unless the action changes them"},
+audio:{sounds:"natural room tone and close object sounds only, in sync with the action",music:"none",dialogue:"none"},
+avoid:["extra or missing fingers","warped or melting hands","objects appearing twice","changing face or clothes","scene cuts","zoom","slow motion","text, subtitles or watermarks","brand logos","cartoon or CGI look"]}}
+const words=k=>k.replace(/_/g," ");
+function flat(o){return Object.entries(o).map(([k,v])=>{const h=words(k).toUpperCase();
+if(k==="timeline")return h+":\n"+v.map(b=>`[${b.time}] ${b.action}${b.spectator_expression?` Spectator: ${b.spectator_expression}.`:""} Camera: ${b.camera}.${b.sound?` Sound: ${b.sound}.`:""}`).join("\n");
+if(Array.isArray(v))return `${h}: ${v.join("; ")}.`;
+if(typeof v==="object")return `${h}: ${Object.entries(v).map(([a,b])=>`${words(a)}: ${b}`).join("; ")}.`;
+return `${h}: ${v}`}).join("\n")}
+const text=()=>S.fmt==="text"?flat(build()):JSON.stringify(build(),null,2);
 function save(){try{localStorage.flowState=JSON.stringify(S);localStorage.flowIdeas=JSON.stringify(mine)}catch{}window.claude?.hot?.snapshot?.(()=>({S,mine}))}
 async function copy(t,b){const old=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch{if(b.id==="copy"){$("prompt").focus();$("prompt").select()}b.textContent="Press copy on your device"}setTimeout(()=>b.textContent=old,1600)}
 const fill=(s,o,v)=>{s.replaceChildren(...o.map(([a,b])=>el("option",{value:a,textContent:b})));s.value=v};
@@ -123,10 +166,12 @@ fill($("who"),solo?[[0,"Hands only"]]:PN.map((n,k)=>[k,n]),solo?0:S.who);$("who"
 const lock=i.fixed||i.group==="Fitout";fill($("place"),[["","As in the idea"],...(lock?[]:Q.map(q=>[q,q[0].toUpperCase()+q.slice(1)]))],lock?"":S.place);$("place").disabled=lock;
 fill($("light"),Object.entries(LN),S.light||i.light);$("len").value=S.len;
 $("prompt").value=S.edit??text();$("undo").disabled=S.edit==null;
+for(const b of $("fmt").children)b.setAttribute("aria-pressed",b.dataset.f===S.fmt);
 const fit=i.group==="Fitout",kit=[["Text on screen, first 2 seconds",i.hook],["Title",`${i.name}${fit?" in seconds":""} #shorts`],["Description",fit?"Interior fitout magic, made with AI. Which room should be next?\n#interiordesign #fitout #renovation #aivideo #reels":"How did that happen? Made with AI.\n#magic #pov #illusion #aivideo #reels"],["Music",`Tension from the start, near silence, then the drop at ${c[2]}s`]];
 $("kit").replaceChildren(...kit.map(([a,b])=>{const u=el("button",{textContent:"Copy"});u.setAttribute("aria-label","Copy "+a.toLowerCase());u.onclick=()=>copy(b,u);return el("div",{},el("p",{},el("small",{textContent:a}),b),u)}));
 save()}
 for(const k of["who","place","light","len"])$(k).onchange=e=>{S[k]=k==="who"||k==="len"?+e.target.value:e.target.value;S.edit=null;draw()};
+for(const b of $("fmt").children)b.onclick=()=>{S.fmt=b.dataset.f;S.edit=null;draw()};
 $("prompt").oninput=e=>{S.edit=e.target.value;$("undo").disabled=false;save()};
 $("undo").onclick=()=>{S.edit=null;draw()};
 $("copy").onclick=e=>copy($("prompt").value,e.target);
@@ -137,11 +182,11 @@ async function write(idea){if(!ask)return;for(const b of["write","new5"])$(b).di
 try{const r=await ask.json(`You write shot ideas for 6 to 10 second photoreal vertical videos made by an AI video model. Format: first-person POV, one unbroken shot, only the performer's hands visible, exactly ONE impossible visual moment, simple objects, no dialogue.
 ${idea?`Turn this idea into that format, keeping its core: <idea>${idea}</idea>`:`Invent one fresh idea with a surprising, instantly readable visual. Group: ${S.tab==="Fitout"?"Fitout (interior construction and design)":S.tab==="Magic"?"Magic (close-up trick for a spectator)":"Magic or Fitout"}. Do not repeat: ${all().map(x=>x.name).join("; ")}.`}
 Use fictional adults only, no real people, brands, copyrighted characters, or acts that are dangerous to copy. Call the camera person "the performer" and the watcher "the spectator". Each beat is one or two short concrete sentences describing only what is visible.
-Reply with JSON only: {"name":"max 6 words","group":"Magic" or "Fitout","solo":true if no spectator,"place":"noun phrase, no light","light":"day"|"night"|"sunset"|"work"|"dark","beats":["setup","tension","the impossible moment","reaction or finish"],"hook":"max 4 words"}`);
+Reply with JSON only: {"name":"max 6 words","group":"Magic" or "Fitout","solo":true if no spectator,"place":"noun phrase, no light","light":"day"|"night"|"sunset"|"work"|"dark","beats":["setup","tension","the impossible moment","reaction or finish"],"objects":["1 to 3 items with size, material, colour"],"moment":"one sentence on exactly how the change looks","sounds":["one short sound per beat, 4 items"],"hook":"max 4 words"}`);
 const s=(v,n)=>String(v??"").trim().slice(0,n);
 if(!r||!Array.isArray(r.beats)||r.beats.length!==4||!s(r.name,60))throw 0;
 let name=s(r.name,60);while(all().some(x=>x.name===name))name+=" 2";
-mine.unshift({name,group:r.group==="Fitout"?"Fitout":"Magic",solo:!!r.solo,place:s(r.place,200)||"a plain bright room",light:L[r.light]?r.light:"day",beats:r.beats.map(b=>s(b,400)),hook:s(r.hook,40),fixed:true});
+mine.unshift({name,group:r.group==="Fitout"?"Fitout":"Magic",solo:!!r.solo,place:s(r.place,200)||"a plain bright room",light:LN[r.light]?r.light:"day",beats:r.beats.map(b=>s(b,400)),hook:s(r.hook,40),fixed:true,detail:[list(r.objects).slice(0,4).map(x=>s(x,160)),s(r.moment,300),list(r.sounds).slice(0,4).map(x=>s(x,100))]});
 mine=mine.slice(0,60);S.idea=name;S.tab="Mine";S.light="";S.edit=null;$("msg").textContent="Done. It is saved under Mine on this device.";draw();$("name").scrollIntoView({block:"center"})}
 catch(e){$("msg").textContent=e?.code==="rate_limited"?"Too many requests. Wait a few minutes, then try again.":e?.code==="not_granted"?"Claude access was not allowed. The ideas in the list still work.":"That did not work. Please try again."}
 for(const b of["write","new5"])$(b).disabled=false}
